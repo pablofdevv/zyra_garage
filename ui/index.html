@@ -1,0 +1,1452 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zyra Garage</title>
+  <style>
+    @font-face {
+      font-family: 'Evogria';
+      src: url('./assets/Evogria.otf') format('opentype');
+      font-weight: normal;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Evogria';
+      src: url('./assets/Evogria_italic.otf') format('opentype');
+      font-weight: bold;
+      font-style: italic;
+    }
+
+    :root {
+      --bg: #050505;
+      --panel: #0d0d0d;
+      --card: #131313;
+      --card-hover: #1c1c1c;
+      --card-selected: #242424;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.18);
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.45);
+      --radius: 0.8vh;
+    }
+
+    *, *::before, *::after {
+      font-family: 'Evogria', sans-serif !important;
+      font-weight: bold !important;
+      font-style: italic !important;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Sin outlines dashed / huecos negros detrás del borde */
+    .garage-content *,
+    .container *,
+    .card,
+    .searchbar,
+    .floating-action-button,
+    .stat-item,
+    .typebutton,
+    .info-button {
+      outline: none !important;
+      outline-offset: 0 !important;
+    }
+
+    /* ── Shell exterior del menú ── */
+    .container[data-v-814135ee],
+    .container {
+      background: var(--panel) !important;
+      border: 1px solid var(--line-strong) !important;
+      border-radius: 1.4vh !important;
+      box-shadow: -1vh 0 3vh rgba(0, 0, 0, 0.55) !important;
+      padding: 1.2vh !important;
+      gap: 1vh !important;
+    }
+
+    /* ── Help bar inspección ── */
+    .controls-container {
+      position: fixed !important;
+      bottom: 3.2vh !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      z-index: 999999 !important;
+      pointer-events: none !important;
+    }
+
+    .controls-container .title {
+      font-size: 1.2vh !important;
+      letter-spacing: 0.16em !important;
+      text-transform: uppercase !important;
+      color: #fff !important;
+      background: #161a24 !important;
+      border-radius: 999px !important;
+      border: 1px solid var(--line-strong) !important;
+      padding: 0.4vh 1.7vh !important;
+      margin-bottom: 0.7vh !important;
+      box-shadow: 0 6px 18px rgba(0,0,0,.45) !important;
+    }
+
+    .controls-container .controls {
+      display: flex !important;
+      gap: 1.6vh !important;
+      align-items: center !important;
+      background: #10131a !important;
+      border-radius: 1.2vh !important;
+      border: 1px solid var(--line) !important;
+      box-shadow: 0 12px 32px rgba(0,0,0,.5) !important;
+      padding: 0.9vh 2vh !important;
+    }
+
+    .controls-container .controls .control {
+      display: flex !important;
+      align-items: center !important;
+      gap: 0.8vh !important;
+      color: #fff !important;
+    }
+
+    .controls-container .controls .control .key {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 2.3vh !important;
+      min-width: 2.2vh !important;
+      padding: 0.3vh 0.9vh !important;
+      border-radius: 0.45vh !important;
+      background: #ffffff !important;
+      color: #0d1016 !important;
+      font-size: 1.2vh !important;
+      border: 1px solid #ffffff !important;
+      box-shadow: 0 3px 6px rgba(0,0,0,.35) !important;
+      text-transform: uppercase !important;
+    }
+
+    .controls-container .controls .control .key:empty,
+    .controls-container .controls .control .icon:empty { display: none !important; }
+
+    .controls-container .controls .control .desc {
+      font-size: 1.3vh !important;
+      color: #fff !important;
+    }
+
+    /* ── Panel garaje (sin degradados) ── */
+    .garage-content {
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      gap: 1.1vh !important;
+    }
+
+    .garage-content::before,
+    .garage-content::after {
+      display: none !important;
+      content: none !important;
+    }
+
+    .garage-content .header .title {
+      letter-spacing: 0.18vh !important;
+      text-transform: uppercase !important;
+      color: #fff !important;
+      text-shadow: none !important;
+      font-size: 1.7vh !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    /* Search flat */
+    .garage-content .searchbar,
+    .searchbar {
+      background: var(--card) !important;
+      border: 1px solid var(--line) !important;
+      border-radius: var(--radius) !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+
+    .garage-content input,
+    .searchbar input {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      color: #fff !important;
+    }
+
+    .typebutton {
+      background: var(--card) !important;
+      border: 1px solid var(--line) !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+
+    .typebutton:hover,
+    .typebutton.active {
+      background: var(--card-hover) !important;
+      border-color: var(--line-strong) !important;
+    }
+
+    /* ── Cards flat premium ── */
+    .garage-list {
+      gap: 1vh !important;
+      margin-bottom: 0 !important;
+      padding-bottom: 9vh !important;
+      -webkit-mask-image: none !important;
+      mask-image: none !important;
+    }
+
+    .garage-list .card,
+    .card[data-v-e4e12c7b] {
+      background: var(--card) !important;
+      border: 1px solid var(--line) !important;
+      border-radius: var(--radius) !important;
+      box-shadow: none !important;
+      outline: none !important;
+      overflow: hidden !important;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease !important;
+    }
+
+    .garage-list .card:hover {
+      background: var(--card-hover) !important;
+      border-color: var(--line-strong) !important;
+      transform: translateY(-1px) !important;
+      box-shadow: none !important;
+    }
+
+    .garage-list .card.selected {
+      background: var(--card-selected) !important;
+      border: 1px solid rgba(255,255,255,.38) !important;
+      box-shadow: none !important;
+    }
+
+    .garage-list .card.selected:after {
+      display: none !important;
+    }
+
+    .garage-list .card .content,
+    .card .content {
+      width: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0.6vh !important;
+      padding: 0.85vh !important;
+      box-sizing: border-box !important;
+    }
+
+    .garage-list .card .content .image,
+    .card .image {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      height: 14vh !important;
+      min-height: 14vh !important;
+      overflow: hidden !important;
+      border-radius: 0.8vh !important;
+      border: 1px solid var(--line) !important;
+      background: #0c0e14 !important;
+      position: relative !important;
+      box-shadow: none !important;
+    }
+
+    .card img.car,
+    img.car {
+      display: block !important;
+      max-width: 94% !important;
+      max-height: 12.5vh !important;
+      width: auto !important;
+      height: auto !important;
+      object-fit: contain !important;
+      filter: none !important;
+      image-rendering: auto !important;
+      pointer-events: none;
+    }
+
+    .card .image .car-icon,
+    .car-icon {
+      font-size: 4.8vh !important;
+      color: rgba(255,255,255,.65) !important;
+    }
+
+    .card .info-button {
+      background: #0c0e14 !important;
+      border: 1px solid var(--line-strong) !important;
+      border-radius: 0.5vh !important;
+      box-shadow: none !important;
+    }
+
+    .vehicle-stats,
+    .stat-item {
+      background: #0c0e14 !important;
+      border: 1px solid var(--line) !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+
+    /* ── Botón SACAR VEHÍCULO flat ── */
+    .garage-content .floating-action-button,
+    .floating-action-button[data-v-e4e12c7b] {
+      position: absolute !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: auto !important;
+      transform: none !important;
+      z-index: 30 !important;
+
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 1vh !important;
+
+      padding: 1.5vh 2vh !important;
+      border-radius: var(--radius) !important;
+
+      color: #0b0d12 !important;
+      font-size: 1.5vh !important;
+      letter-spacing: 0.14em !important;
+      text-transform: uppercase !important;
+
+      background: #ffffff !important;
+      border: 1px solid #ffffff !important;
+      outline: none !important;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4) !important;
+      cursor: pointer !important;
+      transition: transform .15s ease, background .15s ease !important;
+    }
+
+    .garage-content .floating-action-button:hover,
+    .floating-action-button[data-v-e4e12c7b]:hover {
+      transform: translateY(-1px) !important;
+      background: #f2f4f8 !important;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
+      filter: none !important;
+    }
+
+    .garage-content .floating-action-button:active,
+    .floating-action-button[data-v-e4e12c7b]:active {
+      transform: translateY(1px) !important;
+    }
+
+    .floating-action-button .button-icon {
+      font-size: 2vh !important;
+      color: #0b0d12 !important;
+    }
+
+    .garage-list::-webkit-scrollbar { width: 0.35vh; }
+    .garage-list::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,.2);
+      border-radius: 99px;
+    }
+    .garage-list::-webkit-scrollbar-track { background: transparent; }
+
+    /* Velo opaco TOTAL: el jugador NUNCA ve el estudio 3D */
+    #garage-capture-veil {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2147483646;
+      background: #0b0e16;
+      pointer-events: none;
+    }
+    #garage-capture-veil.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: all;
+    }
+    #garage-capture-veil span {
+      color: rgba(255,255,255,.55);
+      font-size: 1.6vh;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    html.garage-capture-mode #app {
+      /* el velo tapa; no hace falta ocultar el app */
+    }
+  </style>
+  <script type="module" crossorigin src="./assets/index-ChhinnuX.js?v=25"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DUgverGr.css?v=25">
+</head>
+
+<body>
+  <div id="garage-capture-veil"><span>Generando preview...</span></div>
+  <div id="app"></div>
+
+  <audio id="garage-open-sound" src="./sounds/open.mp3" preload="auto"></audio>
+  <audio id="garage-hover-sound" src="./sounds/over.wav" preload="auto"></audio>
+
+  <script>
+    (function () {
+      const openAudio = document.getElementById('garage-open-sound');
+      const hoverAudio = document.getElementById('garage-hover-sound');
+      if (openAudio) openAudio.volume = 0.3;
+      if (hoverAudio) hoverAudio.volume = 0.2;
+
+      function playOpen() {
+        if (!openAudio) return;
+        openAudio.currentTime = 0;
+        openAudio.play().catch(function () {});
+      }
+
+      function playHover() {
+        if (!hoverAudio) return;
+        hoverAudio.currentTime = 0;
+        hoverAudio.play().catch(function () {});
+      }
+
+      function getResourceName() {
+        try { return GetParentResourceName(); } catch (e) { return 'zyra_garage'; }
+      }
+
+      function setVeil(on) {
+        const veil = document.getElementById('garage-capture-veil');
+        if (!veil) return;
+        veil.classList.toggle('active', !!on);
+        document.documentElement.classList.toggle('garage-capture-mode', !!on);
+      }
+
+      function normalize(s) {
+        return String(s || '').toLowerCase().replace(/\s+/g, '');
+      }
+
+      function findImageBox(card) {
+        return card.querySelector('.image')
+          || card.querySelector('.content > div')
+          || card.querySelector('img.car')?.parentElement
+          || card.querySelector('.car-icon')?.parentElement;
+      }
+
+      function cardNeedsPreview(card) {
+        if (!card) return false;
+        if (card.querySelector('.car-icon')) return true;
+        const img = card.querySelector('img.car');
+        if (!img || !img.src) return true;
+        // placeholder SVG / data vacío
+        if (img.src.indexOf('image/svg') !== -1) return true;
+        if (img.naturalWidth > 0 && img.naturalWidth < 40) return true;
+        return false;
+      }
+
+      function extractPlate(card) {
+        const text = ((card && card.textContent) || '').toUpperCase();
+        // Preferir tokens con dígitos (evita COMPACTO / DEPORTIVO)
+        const all = text.match(/\b[A-Z0-9]{6,8}\b/g) || [];
+        for (let i = 0; i < all.length; i++) {
+          if (/\d/.test(all[i])) return all[i];
+        }
+        return null;
+      }
+
+      function extractModelHint(card) {
+        const img = card && card.querySelector('img.car');
+        if (img && img.src && img.src.indexOf('data:image/svg') === 0) {
+          try {
+            const decoded = decodeURIComponent(img.src.split(',')[1] || '');
+            const m = decoded.match(/>([A-Z0-9_]{3,16})<\/text>/);
+            if (m) return m[1].toLowerCase();
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      function requestPreviewForCard(card) {
+        if (!card || !cardNeedsPreview(card)) return;
+        if (card.__previewRequested) return;
+        card.__previewRequested = true;
+        const plate = extractPlate(card);
+        const model = extractModelHint(card);
+        fetch('https://' + getResourceName() + '/requestVehiclePreview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+          body: JSON.stringify({
+            plate: plate,
+            spawnName: model,
+            model: model,
+            force: false,
+            fromError: false
+          })
+        }).catch(function () {
+          card.__previewRequested = false;
+        });
+        // Si falla en 8s, permitir reintento
+        setTimeout(function () {
+          if (cardNeedsPreview(card)) card.__previewRequested = false;
+        }, 8000);
+      }
+
+      function storePreviewKeys(data, image) {
+        window.__garagePreviews = window.__garagePreviews || {};
+        const keys = [];
+        if (data.spawnName) keys.push(normalize(data.spawnName));
+        if (data.model) keys.push(normalize(data.model));
+        if (data.plate) keys.push('plate:' + normalize(data.plate));
+        keys.forEach(function (k) {
+          if (k) window.__garagePreviews[k] = image;
+        });
+        // Forzar a Vue a usar la cache (resetea fallos CDN)
+        if (window.__garageImgSteps && window.__garageImgSteps.value) {
+          keys.forEach(function (k) {
+            if (k && k.indexOf('plate:') !== 0) {
+              window.__garageImgSteps.value[k] = 0;
+            }
+          });
+        }
+      }
+
+      function applyVehicleImage(payload) {
+        const data = payload || {};
+        const image = data.image;
+        if (!image) return;
+
+        storePreviewKeys(data, image);
+
+        const spawn = normalize(data.spawnName);
+        const model = normalize(data.model);
+        const plate = normalize(data.plate);
+        const cards = document.querySelectorAll('.card');
+
+        cards.forEach(function (card) {
+          const text = normalize(card.textContent || '');
+          let match = false;
+          if (plate && text.indexOf(plate) !== -1) match = true;
+          if (!match && spawn && text.indexOf(spawn) !== -1) match = true;
+          if (!match && model && text.indexOf(model) !== -1) match = true;
+          if (!match) return;
+
+          const box = findImageBox(card);
+          if (!box) return;
+
+          let img = box.querySelector('img.car');
+          const icon = box.querySelector('.car-icon');
+          if (icon) {
+            try { icon.remove(); } catch (e) { icon.style.display = 'none'; }
+          }
+
+          if (!img) {
+            img = document.createElement('img');
+            img.className = 'car';
+            img.alt = 'Vehicle';
+            box.appendChild(img);
+          }
+
+          img.src = image;
+          img.style.display = 'block';
+          img.onerror = null;
+          card.__previewRequested = true;
+        });
+      }
+
+      // Estudio navy: recorte + contraste (sin chroma verde)
+      function processStudioImage(dataUrl) {
+        return new Promise(function (resolve) {
+          const img = new Image();
+          img.onload = function () {
+            try {
+              const w = img.width;
+              const h = img.height;
+              const src = document.createElement('canvas');
+              src.width = w;
+              src.height = h;
+              const ctx = src.getContext('2d', { willReadFrequently: true });
+              ctx.drawImage(img, 0, 0);
+              const imageData = ctx.getImageData(0, 0, w, h);
+              const d = imageData.data;
+              const navy = [12, 14, 20];
+              const n = w * h;
+              const bg = new Uint8Array(n);
+
+              function isStudioBg(i) {
+                const r = d[i], g = d[i + 1], b = d[i + 2];
+                const max = Math.max(r, g, b);
+                const min = Math.min(r, g, b);
+                const sat = max - min;
+                if (max < 38) return true;
+                if (max < 70 && sat < 18 && b >= r - 8) return true;
+                // Blanco quemado del suelo/luces
+                if (min > 200 && sat < 28) return true;
+                if (min > 170 && sat < 16) return true;
+                return false;
+              }
+
+              const stack = [];
+              function tryPush(x, y) {
+                if (x < 0 || y < 0 || x >= w || y >= h) return;
+                const idx = y * w + x;
+                if (bg[idx]) return;
+                if (!isStudioBg(idx * 4)) return;
+                bg[idx] = 1;
+                stack.push(idx);
+              }
+              for (let x = 0; x < w; x++) { tryPush(x, 0); tryPush(x, h - 1); }
+              for (let y = 0; y < h; y++) { tryPush(0, y); tryPush(w - 1, y); }
+              while (stack.length) {
+                const idx = stack.pop();
+                const x = idx % w;
+                const y = (idx - x) / w;
+                tryPush(x + 1, y); tryPush(x - 1, y); tryPush(x, y + 1); tryPush(x, y - 1);
+              }
+
+              let minX = w, minY = h, maxX = 0, maxY = 0, found = false;
+              for (let idx = 0; idx < n; idx++) {
+                const i = idx * 4;
+                if (bg[idx]) {
+                  d[i] = navy[0]; d[i + 1] = navy[1]; d[i + 2] = navy[2]; d[i + 3] = 255;
+                } else {
+                  const x = idx % w;
+                  const y = (idx - x) / w;
+                  if (x < minX) minX = x;
+                  if (y < minY) minY = y;
+                  if (x > maxX) maxX = x;
+                  if (y > maxY) maxY = y;
+                  found = true;
+                }
+              }
+              ctx.putImageData(imageData, 0, 0);
+              if (!found) { resolve(src.toDataURL('image/png')); return; }
+
+              const padX = Math.round((maxX - minX) * 0.14);
+              const padY = Math.round((maxY - minY) * 0.16);
+              minX = Math.max(0, minX - padX);
+              minY = Math.max(0, minY - padY);
+              maxX = Math.min(w - 1, maxX + padX);
+              maxY = Math.min(h - 1, maxY + padY);
+              const cw = Math.max(1, maxX - minX + 1);
+              const ch = Math.max(1, maxY - minY + 1);
+              const out = document.createElement('canvas');
+              out.width = 800; out.height = 420;
+              const octx = out.getContext('2d');
+              octx.fillStyle = 'rgb(12, 14, 20)';
+              octx.fillRect(0, 0, 800, 420);
+              const scale = Math.min((800 * 0.9) / cw, (420 * 0.86) / ch);
+              const dw = cw * scale, dh = ch * scale;
+              octx.imageSmoothingEnabled = true;
+              octx.imageSmoothingQuality = 'high';
+              octx.drawImage(src, minX, minY, cw, ch, (800 - dw) / 2, (420 - dh) / 2 + 4, dw, dh);
+              resolve(out.toDataURL('image/jpeg', 0.92));
+            } catch (e) {
+              resolve(dataUrl);
+            }
+          };
+          img.onerror = function () { resolve(dataUrl); };
+          img.src = dataUrl;
+        });
+      }
+
+      function postProcessed(token, image) {
+        fetch('https://' + getResourceName() + '/vehiclePreviewProcessed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+          body: JSON.stringify({ token: token, image: image })
+        }).catch(function () {});
+      }
+
+      window.addEventListener('message', function (event) {
+        const data = event.data || {};
+        if (data.action === 'openGarage' || data.action === 'showInterface') {
+          playOpen();
+          setVeil(false);
+          // Limpiar buscador por si quedó sucio de una captura anterior
+          const input = document.querySelector('.searchbar input, input[type="text"]');
+          if (input && input.value) {
+            input.value = '';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }
+        if (data.action === 'forceReleaseCursor' || data.action === 'closeGarage') {
+          setVeil(false);
+          document.documentElement.classList.remove('garage-capture-mode');
+        }
+        if (data.action === 'garageCaptureMode') {
+          const enabled = !!(data.enabled || (data.data && data.data.enabled));
+          setVeil(enabled);
+        }
+        if (data.action === 'updateVehicleImage') {
+          applyVehicleImage(data.data || data);
+        }
+        if (data.action === 'processVehicleStudioImage') {
+          const payload = data.data || data;
+          if (!payload.token || !payload.image) return;
+          processStudioImage(payload.image).then(function (finalImg) {
+            postProcessed(payload.token, finalImg || payload.image);
+          });
+        }
+      });
+
+      // Solo 1 preview al seleccionar la card (no todos al abrir)
+      document.addEventListener('click', function (e) {
+        const card = e.target && e.target.closest && e.target.closest('.card');
+        if (!card) return;
+        requestPreviewForCard(card);
+      }, true);
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          setVeil(false);
+          document.documentElement.classList.remove('garage-capture-mode');
+          var res = getResourceName();
+          fetch('https://' + res + '/abortVehiclePreview', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+            body: '{}'
+          }).catch(function () {});
+          fetch('https://' + res + '/closeGarage', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+            body: '{}'
+          }).catch(function () {});
+        }
+      });
+
+      // Hover en cards / botón sacar
+      document.addEventListener('mouseover', function (e) {
+        const t = e.target;
+        if (!t || !t.closest) return;
+        const hit = t.closest('.card, .floating-action-button, .typebutton, .info-button');
+        if (!hit) return;
+        if (hit.__garageHoverLock) return;
+        hit.__garageHoverLock = true;
+        playHover();
+        setTimeout(function () { hit.__garageHoverLock = false; }, 120);
+      }, true);
+
+      // --- Custom Modifications: Draggable & Settings ---
+      (function() {
+        const style = document.createElement('style');
+        style.textContent = `
+          .gar-settings-btn {
+            position: absolute;
+            top: 1vh;
+            right: 1.5vh;
+            color: #fff;
+            background: rgba(10,12,18,0.72);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 0.8vh;
+            padding: 0.7vh;
+            cursor: pointer;
+            z-index: 999999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+          }
+          .gar-settings-btn:hover { color: #fff; transform: scale(1.08); background: rgba(20,24,32,0.92); }
+          .gar-settings-btn:active { transform: scale(0.95); }
+          .gar-settings-btn svg {
+            width: 2.2vh; height: 2.2vh; fill: none; stroke: currentColor;
+            stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+          }
+          .gar-settings-btn:hover svg .gear-rotator {
+            animation: spinGear 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+          }
+          @keyframes spinGear { 100% { transform: rotate(360deg); } }
+          .gar-settings-overlay {
+            position: fixed; inset: 0; z-index: 2147483000;
+            background: rgba(0, 0, 0, 0.18);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 3vh;
+            pointer-events: auto;
+          }
+          .gar-settings-overlay.open { display: flex; }
+          .gar-settings-panel {
+            position: relative;
+            top: auto; right: auto; left: auto;
+            background: #0d0d0d;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 1.4vh;
+            padding: 1.4vh;
+            display: flex;
+            flex-direction: column;
+            gap: 1vh;
+            z-index: 2147483001;
+            box-shadow: -1vh 0 3vh rgba(0, 0, 0, 0.45);
+            width: min(46vh, 90vw);
+            max-height: 78vh;
+            overflow: hidden;
+            font-family: 'Evogria', sans-serif !important;
+            font-weight: bold !important;
+            font-style: italic !important;
+            color: rgba(255, 255, 255, 0.92) !important;
+            animation: garPopupIn 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+            transform-origin: center center;
+            filter: none !important;
+            opacity: 1 !important;
+            text-shadow: none !important;
+          }
+          @keyframes garPopupIn {
+            from { opacity: 0; transform: scale(0.96) translateY(0.8vh); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+          }
+          .gar-settings-panel * {
+            font-family: 'Evogria', sans-serif !important;
+            font-weight: bold !important;
+            font-style: italic !important;
+            text-shadow: none !important;
+          }
+          .gar-settings-panel.minimized {
+            width: auto; min-width: 26vh; max-height: none; padding: 1.2vh 1.4vh;
+          }
+          .gar-settings-panel.minimized .gar-settings-body { display: none; }
+          .gar-settings-top {
+            display: flex; align-items: center; justify-content: space-between; gap: 1vh;
+            padding: 0.4vh 0.2vh 0.9vh;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: grab;
+          }
+          .gar-settings-title {
+            color: #ffffff !important;
+            font-size: 1.35vh;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+          }
+          .gar-settings-actions { display: flex; gap: 0.45vh; }
+          .gar-icon-btn {
+            width: 2.6vh; height: 2.6vh;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #131313;
+            color: rgba(255, 255, 255, 0.75) !important;
+            border-radius: 0.8vh;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.35vh; line-height: 1;
+            transition: all 0.15s ease;
+          }
+          .gar-icon-btn:hover {
+            color: #fff !important;
+            background: #1c1c1c;
+            border-color: rgba(255, 255, 255, 0.18);
+          }
+          .gar-settings-body {
+            display: flex; flex-direction: column; gap: 1vh;
+            overflow-y: auto; overflow-x: hidden; padding-right: 0.35vh; max-height: 66vh;
+          }
+          .gar-settings-body::-webkit-scrollbar { width: 0.4vh; }
+          .gar-settings-body::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.14); border-radius: 1vh;
+          }
+          .gar-section {
+            display: flex; flex-direction: column; gap: 0.85vh;
+            background: #131313;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0.8vh;
+            padding: 1vh;
+          }
+          .gar-section-title {
+            color: rgba(255, 255, 255, 0.45) !important;
+            font-size: 1.05vh;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+          }
+          .gar-settings-panel label {
+            color: rgba(255, 255, 255, 0.88) !important;
+            font-size: 1.15vh;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55vh;
+            letter-spacing: 0.04em;
+          }
+          .gar-label-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 1vh;
+            color: rgba(255, 255, 255, 0.88) !important;
+          }
+          .gar-val {
+            color: rgba(255, 255, 255, 0.45) !important;
+            font-size: 1.05vh;
+            font-family: monospace !important;
+            font-style: normal !important;
+            background: #0d0d0d;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.15vh 0.55vh;
+            border-radius: 0.5vh;
+          }
+          .gar-settings-panel input[type=range] {
+            -webkit-appearance: none; width: 100%; background: transparent;
+          }
+          .gar-settings-panel input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 1.45vh; width: 1.45vh; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.85); cursor: pointer; margin-top: -0.55vh;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.35); transition: transform 0.1s;
+          }
+          .gar-settings-panel input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+          .gar-settings-panel input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 0.35vh; cursor: pointer;
+            background: rgba(255, 255, 255, 0.12); border-radius: 1vh;
+          }
+          .gar-settings-panel input[type=range]:focus { outline: none; }
+          .gar-toggle-row {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 1vh; color: rgba(255, 255, 255, 0.88) !important;
+            font-size: 1.15vh; padding: 0.25vh 0;
+          }
+          .gar-toggle {
+            position: relative; width: 3.5vh; height: 1.8vh; border-radius: 2vh;
+            background: #0d0d0d; border: 1px solid rgba(255, 255, 255, 0.12);
+            cursor: pointer; transition: background 0.2s ease; flex-shrink: 0;
+          }
+          .gar-toggle.on { background: #242424; border-color: rgba(255, 255, 255, 0.22); }
+          .gar-toggle::after {
+            content: ''; position: absolute; top: 0.18vh; left: 0.22vh;
+            width: 1.25vh; height: 1.25vh; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7);
+            transition: transform 0.2s ease;
+          }
+          .gar-toggle.on::after {
+            transform: translateX(1.5vh);
+            background: #ffffff;
+          }
+          .gar-palette-block.collapsed .gar-palette-collapsible { display: none; }
+          .gar-palette-header {
+            font-size: 1.1vh;
+            color: rgba(255, 255, 255, 0.88) !important;
+            display: flex; align-items: center;
+            gap: 0.55vh; cursor: pointer; user-select: none; padding: 0.2vh 0;
+          }
+          .gar-palette-header:hover { color: #fff !important; }
+          .gar-palette-chevron {
+            width: 1.05vh; height: 1.05vh;
+            border-right: 0.18vh solid rgba(255,255,255,0.55);
+            border-bottom: 0.18vh solid rgba(255,255,255,0.55);
+            transform: rotate(45deg);
+            transition: transform 0.2s ease; margin-right: 0.35vh; flex-shrink: 0;
+          }
+          .gar-palette-block.collapsed .gar-palette-chevron { transform: rotate(-45deg); }
+          .gar-palette-preview {
+            width: 1.7vh; height: 1.7vh; border-radius: 50%; background: #fff;
+            margin-left: auto; border: 1px solid rgba(255, 255, 255, 0.18); flex-shrink: 0;
+          }
+          .gar-hex-text {
+            font-family: monospace !important; font-size: 1.05vh;
+            color: rgba(255, 255, 255, 0.55) !important;
+            font-style: normal !important;
+            background: #0d0d0d;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.15vh 0.5vh; border-radius: 0.45vh;
+          }
+          .gar-palette-tabs { display: flex; gap: 0.4vh; flex-wrap: wrap; }
+          .gar-palette-tab {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #0d0d0d;
+            color: rgba(255, 255, 255, 0.55) !important;
+            border-radius: 0.8vh;
+            padding: 0.5vh 0.85vh;
+            font-size: 1vh;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit; font-weight: bold; font-style: italic;
+          }
+          .gar-palette-tab:hover {
+            color: #fff !important;
+            background: #1c1c1c;
+            border-color: rgba(255, 255, 255, 0.18);
+          }
+          .gar-palette-tab.active {
+            background: #242424;
+            color: #fff !important;
+            border-color: rgba(255, 255, 255, 0.18);
+          }
+          .gar-color-grid {
+            display: grid; grid-template-columns: repeat(24, 1fr); gap: 0.16vh;
+            background: #0a0a0a; padding: 0.45vh; border-radius: 0.8vh; margin-top: 0.2vh;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+          }
+          .gar-color-grid.compact { grid-template-columns: repeat(12, 1fr); }
+          .gar-swatch {
+            aspect-ratio: 1; border-radius: 0.15vh; cursor: pointer; transition: transform 0.1s;
+          }
+          .gar-swatch:hover {
+            transform: scale(1.35); z-index: 10; box-shadow: 0 0 3px rgba(0,0,0,0.6);
+          }
+          .gar-swatch.active {
+            outline: 0.16vh solid rgba(255,255,255,0.85);
+            outline-offset: 0.04vh; z-index: 5;
+          }
+          .gar-hex-input-wrapper {
+            margin-top: 0.25vh; display: flex; justify-content: space-between;
+            align-items: center; font-size: 1.1vh;
+            background: #0d0d0d;
+            padding: 0.85vh; border-radius: 0.8vh;
+            color: rgba(255, 255, 255, 0.75) !important; gap: 1vh;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+          }
+          .gar-hex-input-wrapper input {
+            background: #131313; color: rgba(255,255,255,0.9) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0.8vh; padding: 0.45vh; width: 9.5vh; text-align: center;
+            font-family: monospace !important; font-size: 1.05vh; font-style: normal !important;
+          }
+          .gar-preset-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.45vh; }
+          .gar-preset {
+            aspect-ratio: 1.35; border-radius: 0.8vh;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease;
+          }
+          .gar-preset:hover {
+            transform: scale(1.06);
+            border-color: rgba(255, 255, 255, 0.22);
+          }
+          .gar-reset-btn {
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #131313;
+            color: rgba(255, 255, 255, 0.85) !important;
+            border-radius: 0.8vh;
+            padding: 0.95vh;
+            font-size: 1.15vh;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit; font-weight: bold; font-style: italic;
+          }
+          .gar-reset-btn:hover {
+            background: #1c1c1c;
+            border-color: rgba(255, 255, 255, 0.18);
+            color: #fff !important;
+          }
+        `;
+        document.head.appendChild(style);
+
+        const DEFAULTS = {
+          brightness: 100, opacity: 100, contrast: 100, saturate: 100,
+          scale: 100, blur: 0, hue: 0, hex: '#FFFFFF', sound: true, blurBg: false
+        };
+
+        let savedBrightness = parseInt(localStorage.getItem('gar_brightness') || DEFAULTS.brightness, 10);
+        let savedOpacity = parseInt(localStorage.getItem('gar_opacity') || DEFAULTS.opacity, 10);
+        let savedContrast = parseInt(localStorage.getItem('gar_contrast') || DEFAULTS.contrast, 10);
+        let savedSaturate = parseInt(localStorage.getItem('gar_saturate') || DEFAULTS.saturate, 10);
+        let savedScale = parseInt(localStorage.getItem('gar_scale') || DEFAULTS.scale, 10);
+        let savedBlur = parseInt(localStorage.getItem('gar_blur') || DEFAULTS.blur, 10);
+        let savedHue = parseInt(localStorage.getItem('gar_hue') || DEFAULTS.hue, 10);
+        let savedHex = localStorage.getItem('gar_hex') || DEFAULTS.hex;
+        let savedSound = localStorage.getItem('gar_sound') !== '0';
+        let savedBlurBg = localStorage.getItem('gar_blur_bg') === '1';
+        let paletteCollapsed = localStorage.getItem('gar_palette_collapsed') === '1';
+        let panelMinimized = localStorage.getItem('gar_panel_minimized') === '1';
+        let activePaletteTab = localStorage.getItem('gar_palette_tab') || 'espectro';
+
+        function hslToHex(h, s, l) {
+          l /= 100;
+          const a = s * Math.min(l, 1 - l) / 100;
+          const f = n => {
+            const k = (n + h / 30) % 12;
+            const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+            return Math.round(255 * color).toString(16).padStart(2, '0');
+          };
+          return `#${f(0)}${f(8)}${f(4)}`.toUpperCase();
+        }
+
+        const PRESETS = [
+          '#FFFFFF', '#FF3B5C', '#FF8A3D', '#FFD166', '#06D6A0', '#118AB2',
+          '#4CC9F0', '#7B2CBF', '#F72585', '#80FFDB', '#E9C46A', '#264653'
+        ];
+
+        function generateGrid(mode) {
+          let html = '';
+          if (mode === 'grises') {
+            for (let i = 0; i < 24; i++) {
+              const hex = hslToHex(0, 0, 97 - (i / 23) * 90);
+              html += `<div class="gar-swatch" style="background:${hex}" data-hex="${hex}" data-hue="0"></div>`;
+            }
+            return html;
+          }
+          if (mode === 'neones') {
+            const neons = [
+              '#FF0040','#FF2E63','#FF6B6B','#FF9F1C','#FFE66D','#C7F464',
+              '#2EC4B6','#00F5D4','#00BBF9','#4CC9F0','#4361EE','#7209B7',
+              '#B5179E','#F72585','#80FFDB','#7BF1A8','#FEE440','#F15BB5',
+              '#9B5DE5','#00F5A0','#39FF14','#FF10F0','#00FFFF','#FFF01F'
+            ];
+            for (let i = 0; i < neons.length; i++) {
+              html += `<div class="gar-swatch" style="background:${neons[i]}" data-hex="${neons[i]}" data-hue="0"></div>`;
+            }
+            return html;
+          }
+          if (mode === 'pasteles') {
+            for (let r = 0; r < 6; r++) {
+              for (let c = 0; c < 24; c++) {
+                const h = (c / 24) * 360;
+                const hex = hslToHex(h, 35 + r * 8, 88 - r * 6);
+                html += `<div class="gar-swatch" style="background:${hex}" data-hex="${hex}" data-hue="${Math.round(h)}"></div>`;
+              }
+            }
+            return html;
+          }
+          for (let r = 0; r < 14; r++) {
+            for (let c = 0; c < 24; c++) {
+              const h = (c / 24) * 360;
+              const hex = hslToHex(h, 100, 94 - (r / 13) * 82);
+              html += `<div class="gar-swatch" style="background:${hex}" data-hex="${hex}" data-hue="${Math.round(h)}"></div>`;
+            }
+          }
+          return html;
+        }
+
+        const btn = document.createElement('div');
+        btn.className = 'gar-settings-btn';
+        btn.title = 'Ajustes';
+        btn.innerHTML = `<svg viewBox="0 0 32 32"><g class="gear-rotator" style="transform-origin:50% 50%;"><circle class="gear-center" cx="16" cy="16" r="5"/><path class="gear-body" d="m30,17.5v-3l-3.388-1.355c-.25-.933-.617-1.815-1.089-2.633l1.436-3.351-2.121-2.121-3.351,1.436c-.817-.472-1.7-.838-2.633-1.089l-1.355-3.388h-3l-1.355,3.388c-.933.25-1.815.617-2.633,1.089l-3.351-1.436-2.121,2.121 1.436,3.351c-.472.817-.838,1.7-1.089,2.633l-3.388,1.355v3l3.388,1.355c.25.933.617,1.815,1.089,2.633l-1.436,3.351 2.121,2.121 3.351-1.436c.817.472 1.7.838 2.633,1.089l1.355,3.388h3l1.355-3.388c.933-.25 1.815-.617 2.633-1.089l3.351,1.436 2.121-2.121-1.436-3.351c.472-.817.838-1.7 1.089-2.633l3.388-1.355Z"/></g></svg>`;
+
+        const overlay = document.createElement('div');
+        overlay.className = 'gar-settings-overlay';
+
+        const panel = document.createElement('div');
+        panel.className = 'gar-settings-panel' + (panelMinimized ? ' minimized' : '');
+        panel.innerHTML = `
+          <div class="gar-settings-top">
+            <div class="gar-settings-title">AJUSTES</div>
+            <div class="gar-settings-actions">
+              <button type="button" class="gar-icon-btn" id="gar-min-btn" title="Minimizar / Maximizar">${panelMinimized ? '+' : '-'}</button>
+              <button type="button" class="gar-icon-btn" id="gar-close-btn" title="Cerrar">x</button>
+            </div>
+          </div>
+          <div class="gar-settings-body">
+            <div class="gar-section">
+              <div class="gar-section-title">Visual</div>
+              <label><div class="gar-label-row"><span>Brillo</span><span class="gar-val" id="gar-bright-val">${savedBrightness}%</span></div><input type="range" id="gar-bright" min="20" max="160" value="${savedBrightness}"></label>
+              <label><div class="gar-label-row"><span>Opacidad</span><span class="gar-val" id="gar-opac-val">${savedOpacity}%</span></div><input type="range" id="gar-opac" min="20" max="100" value="${savedOpacity}"></label>
+              <label><div class="gar-label-row"><span>Contraste</span><span class="gar-val" id="gar-contrast-val">${savedContrast}%</span></div><input type="range" id="gar-contrast" min="50" max="160" value="${savedContrast}"></label>
+              <label><div class="gar-label-row"><span>Saturación</span><span class="gar-val" id="gar-saturate-val">${savedSaturate}%</span></div><input type="range" id="gar-saturate" min="0" max="200" value="${savedSaturate}"></label>
+              <label><div class="gar-label-row"><span>Tamaño UI</span><span class="gar-val" id="gar-scale-val">${savedScale}%</span></div><input type="range" id="gar-scale" min="80" max="120" value="${savedScale}"></label>
+              <label><div class="gar-label-row"><span>Desenfoque</span><span class="gar-val" id="gar-blur-val">${savedBlur}px</span></div><input type="range" id="gar-blur" min="0" max="8" value="${savedBlur}"></label>
+              <label><div class="gar-label-row"><span>Matiz (Hue)</span><span class="gar-val" id="gar-hue-val">${savedHue}°</span></div><input type="range" id="gar-hue" min="0" max="360" value="${savedHue}"></label>
+            </div>
+            <div class="gar-section">
+              <div class="gar-section-title">Opciones</div>
+              <div class="gar-toggle-row"><span>Sonidos UI</span><div class="gar-toggle ${savedSound ? 'on' : ''}" id="gar-sound-toggle"></div></div>
+              <div class="gar-toggle-row"><span>Fondo difuminado</span><div class="gar-toggle ${savedBlurBg ? 'on' : ''}" id="gar-blurbg-toggle"></div></div>
+            </div>
+            <div class="gar-section">
+              <div class="gar-section-title">Presets rápidos</div>
+              <div class="gar-preset-row">${PRESETS.map(hex => `<div class="gar-preset" style="background:${hex}" data-hex="${hex}" title="${hex}"></div>`).join('')}</div>
+            </div>
+            <div class="gar-section gar-palette-block ${paletteCollapsed ? 'collapsed' : ''}" id="gar-palette-block">
+              <div class="gar-palette-header" id="gar-palette-toggle">
+                <span class="gar-palette-chevron"></span>
+                <span>PALETA DE COLORES (TEMA GARAJE)</span>
+                <div class="gar-palette-preview" id="gar-preview" style="background:${savedHex}"></div>
+                <span class="gar-hex-text" id="gar-hex-display">${savedHex}</span>
+              </div>
+              <div class="gar-palette-collapsible">
+                <div class="gar-palette-tabs">
+                  <button type="button" class="gar-palette-tab ${activePaletteTab === 'espectro' ? 'active' : ''}" data-tab="espectro">Espectro</button>
+                  <button type="button" class="gar-palette-tab ${activePaletteTab === 'pasteles' ? 'active' : ''}" data-tab="pasteles">Pasteles</button>
+                  <button type="button" class="gar-palette-tab ${activePaletteTab === 'neones' ? 'active' : ''}" data-tab="neones">Neones</button>
+                  <button type="button" class="gar-palette-tab ${activePaletteTab === 'grises' ? 'active' : ''}" data-tab="grises">Grises</button>
+                </div>
+                <div class="gar-color-grid ${activePaletteTab === 'neones' || activePaletteTab === 'grises' ? 'compact' : ''}" id="gar-color-grid">${generateGrid(activePaletteTab)}</div>
+                <div class="gar-hex-input-wrapper"><span>CÓDIGO HEX:</span><input type="text" id="gar-hex-input" value="${savedHex}" maxlength="7"></div>
+              </div>
+            </div>
+            <button type="button" class="gar-reset-btn" id="gar-reset-btn">Restablecer ajustes</button>
+          </div>
+        `;
+
+        const minBtn = panel.querySelector('#gar-min-btn');
+        const closeBtn = panel.querySelector('#gar-close-btn');
+        const paletteBlock = panel.querySelector('#gar-palette-block');
+        const paletteToggle = panel.querySelector('#gar-palette-toggle');
+        const gridContainer = panel.querySelector('#gar-color-grid');
+        const hexDisplay = panel.querySelector('#gar-hex-display');
+        const hexInput = panel.querySelector('#gar-hex-input');
+        const preview = panel.querySelector('#gar-preview');
+        const brightVal = panel.querySelector('#gar-bright-val');
+        const opacVal = panel.querySelector('#gar-opac-val');
+        const contrastVal = panel.querySelector('#gar-contrast-val');
+        const saturateVal = panel.querySelector('#gar-saturate-val');
+        const scaleVal = panel.querySelector('#gar-scale-val');
+        const blurVal = panel.querySelector('#gar-blur-val');
+        const hueVal = panel.querySelector('#gar-hue-val');
+
+        function markActiveSwatch() {
+          gridContainer.querySelectorAll('.gar-swatch').forEach(el => {
+            el.classList.toggle('active', (el.dataset.hex || '').toUpperCase() === savedHex.toUpperCase());
+          });
+        }
+
+        function renderPalette(tab) {
+          activePaletteTab = tab;
+          localStorage.setItem('gar_palette_tab', tab);
+          panel.querySelectorAll('.gar-palette-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+          gridContainer.classList.toggle('compact', tab === 'neones' || tab === 'grises');
+          gridContainer.innerHTML = generateGrid(tab);
+          markActiveSwatch();
+        }
+
+        function hexToHue(val) {
+          let hex = val.replace('#', '');
+          let r = parseInt(hex.substring(0, 2), 16) / 255;
+          let g = parseInt(hex.substring(2, 4), 16) / 255;
+          let b = parseInt(hex.substring(4, 6), 16) / 255;
+          let max = Math.max(r, g, b), min = Math.min(r, g, b);
+          let h = 0;
+          if (max !== min) {
+            let d = max - min;
+            switch (max) {
+              case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+              case g: h = (b - r) / d + 2; break;
+              case b: h = (r - g) / d + 4; break;
+            }
+            h /= 6;
+          }
+          return Math.round(h * 360);
+        }
+
+        function applyColor(hex, hue) {
+          savedHex = hex;
+          if (typeof hue === 'number' && !Number.isNaN(hue)) savedHue = hue;
+          localStorage.setItem('gar_hex', savedHex);
+          localStorage.setItem('gar_hue', String(savedHue));
+          hexDisplay.textContent = hex;
+          hexInput.value = hex;
+          preview.style.background = hex;
+          if (hueVal) hueVal.textContent = savedHue + '°';
+          const hueInput = panel.querySelector('#gar-hue');
+          if (hueInput) hueInput.value = savedHue;
+          markActiveSwatch();
+          updateSettings();
+        }
+
+        function updateSettings() {
+          const app = document.getElementById('app');
+          const appChild = app && app.firstElementChild;
+          if (!appChild) return;
+          const container = appChild.querySelector('.container') || appChild;
+          if (!container) return;
+          container.style.filter = [
+            `brightness(${savedBrightness}%)`,
+            `contrast(${savedContrast}%)`,
+            `saturate(${savedSaturate}%)`,
+            `hue-rotate(${savedHue}deg)`,
+            savedBlur > 0 ? `blur(${savedBlur}px)` : null
+          ].filter(Boolean).join(' ');
+          container.style.opacity = `${savedOpacity / 100}`;
+          container.style.transform = `scale(${savedScale / 100})`;
+          container.style.transformOrigin = 'center center';
+          if (savedBlurBg) {
+            container.style.backdropFilter = 'blur(10px)';
+            container.style.webkitBackdropFilter = 'blur(10px)';
+          } else {
+            container.style.backdropFilter = '';
+            container.style.webkitBackdropFilter = '';
+          }
+        }
+
+        window.__garSoundEnabled = savedSound;
+
+        function openSettingsPopup() {
+          if (!document.body.contains(overlay)) document.body.appendChild(overlay);
+          if (!overlay.contains(panel)) overlay.appendChild(panel);
+          overlay.classList.add('open');
+          panel.style.left = '';
+          panel.style.top = '';
+          panel.style.position = 'relative';
+          panel.style.margin = '';
+        }
+        function closeSettingsPopup() {
+          overlay.classList.remove('open');
+        }
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (overlay.classList.contains('open')) closeSettingsPopup();
+          else openSettingsPopup();
+        });
+        minBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          panelMinimized = !panelMinimized;
+          panel.classList.toggle('minimized', panelMinimized);
+          minBtn.textContent = panelMinimized ? '+' : '-';
+          localStorage.setItem('gar_panel_minimized', panelMinimized ? '1' : '0');
+        });
+        closeBtn.addEventListener('click', (e) => { e.stopPropagation(); closeSettingsPopup(); });
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) closeSettingsPopup();
+        });
+        paletteToggle.addEventListener('click', (e) => {
+          e.stopPropagation();
+          paletteCollapsed = !paletteCollapsed;
+          paletteBlock.classList.toggle('collapsed', paletteCollapsed);
+          localStorage.setItem('gar_palette_collapsed', paletteCollapsed ? '1' : '0');
+        });
+        panel.querySelectorAll('.gar-palette-tab').forEach(tabBtn => {
+          tabBtn.addEventListener('click', (e) => { e.stopPropagation(); renderPalette(tabBtn.dataset.tab); });
+        });
+        gridContainer.addEventListener('click', (e) => {
+          if (e.target.classList.contains('gar-swatch')) {
+            applyColor(e.target.dataset.hex, parseInt(e.target.dataset.hue, 10));
+          }
+        });
+        panel.querySelector('.gar-preset-row').addEventListener('click', (e) => {
+          const preset = e.target.closest('.gar-preset');
+          if (!preset) return;
+          applyColor(preset.dataset.hex, hexToHue(preset.dataset.hex));
+        });
+        hexInput.addEventListener('change', (e) => {
+          let val = e.target.value.trim();
+          if (!val.startsWith('#')) val = '#' + val;
+          if (/^#[0-9A-F]{6}$/i.test(val)) applyColor(val.toUpperCase(), hexToHue(val));
+        });
+        panel.querySelector('#gar-sound-toggle').addEventListener('click', (e) => {
+          e.stopPropagation();
+          savedSound = !savedSound;
+          e.currentTarget.classList.toggle('on', savedSound);
+          localStorage.setItem('gar_sound', savedSound ? '1' : '0');
+          window.__garSoundEnabled = savedSound;
+        });
+        panel.querySelector('#gar-blurbg-toggle').addEventListener('click', (e) => {
+          e.stopPropagation();
+          savedBlurBg = !savedBlurBg;
+          e.currentTarget.classList.toggle('on', savedBlurBg);
+          localStorage.setItem('gar_blur_bg', savedBlurBg ? '1' : '0');
+          updateSettings();
+        });
+        panel.querySelector('#gar-reset-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          savedBrightness = DEFAULTS.brightness; savedOpacity = DEFAULTS.opacity;
+          savedContrast = DEFAULTS.contrast; savedSaturate = DEFAULTS.saturate;
+          savedScale = DEFAULTS.scale; savedBlur = DEFAULTS.blur;
+          savedHue = DEFAULTS.hue; savedHex = DEFAULTS.hex;
+          savedSound = true; savedBlurBg = false;
+          ['brightness','opacity','contrast','saturate','scale','blur','hue'].forEach(k => {
+            const map = { brightness: savedBrightness, opacity: savedOpacity, contrast: savedContrast, saturate: savedSaturate, scale: savedScale, blur: savedBlur, hue: savedHue };
+            localStorage.setItem('gar_' + k, String(map[k]));
+          });
+          localStorage.setItem('gar_hex', savedHex);
+          localStorage.setItem('gar_sound', '1');
+          localStorage.setItem('gar_blur_bg', '0');
+          panel.querySelector('#gar-bright').value = savedBrightness;
+          panel.querySelector('#gar-opac').value = savedOpacity;
+          panel.querySelector('#gar-contrast').value = savedContrast;
+          panel.querySelector('#gar-saturate').value = savedSaturate;
+          panel.querySelector('#gar-scale').value = savedScale;
+          panel.querySelector('#gar-blur').value = savedBlur;
+          panel.querySelector('#gar-hue').value = savedHue;
+          brightVal.textContent = savedBrightness + '%';
+          opacVal.textContent = savedOpacity + '%';
+          contrastVal.textContent = savedContrast + '%';
+          saturateVal.textContent = savedSaturate + '%';
+          scaleVal.textContent = savedScale + '%';
+          blurVal.textContent = savedBlur + 'px';
+          hueVal.textContent = savedHue + '°';
+          panel.querySelector('#gar-sound-toggle').classList.add('on');
+          panel.querySelector('#gar-blurbg-toggle').classList.remove('on');
+          window.__garSoundEnabled = true;
+          applyColor(savedHex, savedHue);
+        });
+
+        btn.addEventListener('mousedown', (e) => e.stopPropagation());
+        panel.addEventListener('mousedown', (e) => e.stopPropagation());
+
+        (function() {
+          const top = panel.querySelector('.gar-settings-top');
+          let dragging = false, ox = 0, oy = 0;
+          top.addEventListener('mousedown', (e) => {
+            if (e.target.closest('.gar-icon-btn')) return;
+            dragging = true;
+            const r = panel.getBoundingClientRect();
+            panel.style.position = 'fixed';
+            panel.style.left = r.left + 'px';
+            panel.style.top = r.top + 'px';
+            panel.style.margin = '0';
+            ox = e.clientX - r.left;
+            oy = e.clientY - r.top;
+            top.style.cursor = 'grabbing';
+            e.preventDefault();
+          });
+          window.addEventListener('mousemove', (e) => {
+            if (!dragging) return;
+            panel.style.left = Math.max(8, Math.min(window.innerWidth - 80, e.clientX - ox)) + 'px';
+            panel.style.top = Math.max(8, Math.min(window.innerHeight - 80, e.clientY - oy)) + 'px';
+          });
+          window.addEventListener('mouseup', () => {
+            dragging = false;
+            top.style.cursor = 'grab';
+          });
+        })();
+
+        panel.addEventListener('input', (e) => {
+          const id = e.target.id;
+          if (id === 'gar-bright') { savedBrightness = e.target.value; brightVal.textContent = savedBrightness + '%'; localStorage.setItem('gar_brightness', savedBrightness); }
+          else if (id === 'gar-opac') { savedOpacity = e.target.value; opacVal.textContent = savedOpacity + '%'; localStorage.setItem('gar_opacity', savedOpacity); }
+          else if (id === 'gar-contrast') { savedContrast = e.target.value; contrastVal.textContent = savedContrast + '%'; localStorage.setItem('gar_contrast', savedContrast); }
+          else if (id === 'gar-saturate') { savedSaturate = e.target.value; saturateVal.textContent = savedSaturate + '%'; localStorage.setItem('gar_saturate', savedSaturate); }
+          else if (id === 'gar-scale') { savedScale = e.target.value; scaleVal.textContent = savedScale + '%'; localStorage.setItem('gar_scale', savedScale); }
+          else if (id === 'gar-blur') { savedBlur = e.target.value; blurVal.textContent = savedBlur + 'px'; localStorage.setItem('gar_blur', savedBlur); }
+          else if (id === 'gar-hue') { savedHue = e.target.value; hueVal.textContent = savedHue + '°'; localStorage.setItem('gar_hue', savedHue); }
+          updateSettings();
+        });
+
+        window.addEventListener('message', (e) => {
+          if (e.data && (e.data.action === 'close' || e.data.action === 'hide' || e.data.type === 'close' || e.data.action === 'forceReleaseCursor')) {
+            closeSettingsPopup();
+          }
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSettingsPopup(); });
+
+        markActiveSwatch();
+
+        if (!document.body.contains(overlay)) document.body.appendChild(overlay);
+        if (!overlay.contains(panel)) overlay.appendChild(panel);
+
+        setInterval(() => {
+          const app = document.getElementById('app');
+          const appChild = app && app.firstElementChild;
+          if (!appChild) { closeSettingsPopup(); return; }
+          const container = appChild.querySelector('.container') || appChild;
+          if (!container) return;
+          updateSettings();
+          if (window.getComputedStyle(container).position === 'static') container.style.position = 'relative';
+          if (!container.contains(btn)) container.appendChild(btn);
+          if (!document.body.contains(overlay)) document.body.appendChild(overlay);
+          if (!overlay.contains(panel)) overlay.appendChild(panel);
+        }, 500);
+
+        let isDragging = false, offsetX, offsetY, dragTarget = null;
+        document.addEventListener('mousedown', (e) => {
+          const app = document.getElementById('app');
+          const appChild = app && app.firstElementChild;
+          if (!appChild) return;
+          const container = appChild.querySelector('.container') || appChild;
+          if (!container.contains(e.target)) return;
+          if (e.target.tagName.toLowerCase() === 'input' || e.target.tagName.toLowerCase() === 'button' ||
+              e.target.closest('.card') || e.target.closest('.searchbar') || e.target.closest('.typebutton') ||
+              e.target.closest('.gar-settings-btn') || e.target.closest('.gar-settings-panel') ||
+              e.target.closest('.gar-settings-overlay') ||
+              e.target.closest('.floating-action-button') || e.target.closest('.info-button')) return;
+          isDragging = true; dragTarget = container;
+          if (dragTarget.style.position !== 'absolute') {
+            const r = dragTarget.getBoundingClientRect();
+            dragTarget.style.position = 'absolute'; dragTarget.style.margin = '0';
+            dragTarget.style.left = r.left + 'px'; dragTarget.style.top = r.top + 'px';
+          }
+          const contRect = dragTarget.getBoundingClientRect();
+          offsetX = e.clientX - contRect.left; offsetY = e.clientY - contRect.top;
+          dragTarget.style.cursor = 'grabbing';
+        });
+        document.addEventListener('mousemove', (e) => {
+          if (!isDragging || !dragTarget) return;
+          dragTarget.style.left = (e.clientX - offsetX) + 'px';
+          dragTarget.style.top = (e.clientY - offsetY) + 'px';
+        });
+        document.addEventListener('mouseup', () => {
+          if (dragTarget) dragTarget.style.cursor = '';
+          isDragging = false; dragTarget = null;
+        });
+      })();
+    })();
+  </script>
+</body>
+
+</html>
